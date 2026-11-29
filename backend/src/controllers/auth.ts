@@ -24,7 +24,10 @@ const sendTokens = async (user: TUserDocument, res: Response, status = 200) => {
   const accessToken = user.generateAccessToken();
   const refreshToken = user.generateRefreshToken();
 
-  user.tokens.push({ token: refreshToken });
+  /* Токены, выпущенные в одну секунду, совпадают — дубликаты в базу не пишем */
+  if (!user.tokens.some((item) => item.token === refreshToken)) {
+    user.tokens.push({ token: refreshToken });
+  }
   await user.save();
 
   res.cookie(REFRESH_TOKEN_COOKIE.name, refreshToken, REFRESH_TOKEN_COOKIE.options);
@@ -77,10 +80,12 @@ export const refreshAccessToken = async (req: Request, res: Response, next: Next
     if (!user) throw new NotFoundError('Пользователь не найден');
 
     /* Токен должен быть в базе: после выхода или повторного использования он уже недействителен */
-    const index = user.tokens.findIndex((item) => item.token === token);
-    if (index === -1) throw new UnauthorizedError('Refresh-токен недействителен');
+    if (!user.tokens.some((item) => item.token === token)) {
+      throw new UnauthorizedError('Refresh-токен недействителен');
+    }
 
-    user.tokens.splice(index, 1); // старый токен удаляем, выдаём новую пару (ротация)
+    /* Старый токен удаляем и выдаём новую пару (ротация): украденный токен сработает только раз */
+    user.tokens = user.tokens.filter((item) => item.token !== token);
     return await sendTokens(user, res);
   } catch (error) {
     return next(error);
@@ -95,8 +100,10 @@ export const logout = async (req: Request, res: Response, next: NextFunction) =>
     const user = await User.findByIdAndUpdate(_id, { $pull: { tokens: { token } } });
     if (!user) throw new NotFoundError('Пользователь не найден');
 
-    /* Кука с истёкшим сроком — браузер её удалит */
-    res.cookie(REFRESH_TOKEN_COOKIE.name, '', { ...REFRESH_TOKEN_COOKIE.options, maxAge: -1 });
+    /* clearCookie отправляет куку с истёкшим сроком (1970 год) — браузер её удалит.
+       maxAge убираем: иначе Express пересчитает срок и кука останется жить */
+    const { maxAge: _maxAge, ...cookieOptions } = REFRESH_TOKEN_COOKIE.options;
+    res.clearCookie(REFRESH_TOKEN_COOKIE.name, cookieOptions);
     return res.send({ success: true });
   } catch (error) {
     return next(error);
