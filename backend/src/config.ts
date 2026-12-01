@@ -9,6 +9,13 @@ dotenv.config();
 export const PORT = Number(process.env.PORT) || 3000;
 export const DB_ADDRESS = process.env.DB_ADDRESS || 'mongodb://127.0.0.1:27017/weblarek';
 export const ORIGIN_ALLOW = process.env.ORIGIN_ALLOW || 'http://localhost:5173';
+export const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+
+/* Демо в интернете: сервер раздаёт и API, и собранный фронтенд с одного адреса.
+   API тогда живёт под /api, потому что адреса фронтенда (/product/:id) совпадают с API.
+   Локально обе переменные пустые, и всё работает как раньше: API в корне, фронтенд на Vite */
+export const API_PREFIX = process.env.API_PREFIX || '';
+export const FRONTEND_DIR = process.env.FRONTEND_DIR ? path.resolve(process.env.FRONTEND_DIR) : '';
 
 /* Файлы: постоянная папка раздаётся клиенту, во временную попадают свежие загрузки */
 export const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -24,12 +31,18 @@ export const AUTH_REFRESH_TOKEN_SECRET = process.env.AUTH_REFRESH_TOKEN_SECRET |
 export const AUTH_ACCESS_TOKEN_EXPIRY = process.env.AUTH_ACCESS_TOKEN_EXPIRY || '10m';
 export const AUTH_REFRESH_TOKEN_EXPIRY = process.env.AUTH_REFRESH_TOKEN_EXPIRY || '7d';
 
+/* Защита от забывчивости: на продакшене сервер не запустится с учебными секретами */
+if (IS_PRODUCTION
+  && (AUTH_ACCESS_TOKEN_SECRET.startsWith('dev-') || AUTH_REFRESH_TOKEN_SECRET.startsWith('dev-'))) {
+  throw new Error('Задайте AUTH_ACCESS_TOKEN_SECRET и AUTH_REFRESH_TOKEN_SECRET для продакшена');
+}
+
 export const REFRESH_TOKEN_COOKIE = {
   name: 'refreshToken',
   options: {
     httpOnly: true,
     sameSite: 'lax',
-    secure: false,
+    secure: IS_PRODUCTION, // на продакшене кука уходит только по HTTPS
     maxAge: ms(AUTH_REFRESH_TOKEN_EXPIRY as ms.StringValue),
     path: '/',
   } as CookieOptions,

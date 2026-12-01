@@ -1,0 +1,30 @@
+# Демо на Render (бесплатный тариф): один сервис раздаёт и API (/api), и фронтенд.
+# Render читает этот файл сам: New → Blueprint → выбрать репозиторий.
+services:
+  - type: web
+    name: web-larek
+    runtime: node
+    plan: free
+    region: frankfurt
+    branch: review-admin
+    # фронтенд собирается с API по адресу /api, бэкенд — в dist вместе с картинками
+    buildCommand: >-
+      cd frontend && npm ci --include=dev && VITE_API_ORIGIN=/api npm run build &&
+      cd ../backend && npm ci --include=dev && npm run build
+    startCommand: cd backend && node dist/app.js
+    healthCheckPath: /api/product
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_PREFIX
+        value: /api
+      - key: FRONTEND_DIR
+        value: ../frontend/dist
+      # адрес базы MongoDB Atlas — вводится вручную при создании, в репозиторий не попадает
+      - key: DB_ADDRESS
+        sync: false
+      # секреты JWT Render придумает сам: длинные случайные строки
+      - key: AUTH_ACCESS_TOKEN_SECRET
+        generateValue: true
+      - key: AUTH_REFRESH_TOKEN_SECRET
+        generateValue: true
