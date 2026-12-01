@@ -12,7 +12,7 @@ REST API интернет-магазина для разработчиков н�
 | Авторизация | jsonwebtoken (access + refresh), bcryptjs, cookie-parser |
 | Файлы | multer, cron (очистка временной папки) |
 | Логи | winston + express-winston (`request.log`, `error.log`) |
-| Качество кода | ESLint (стайлгайд Airbnb) |
+| Качество кода | ESLint (стайлгайд Airbnb), Jest + supertest |
 
 ## Запуск
 
@@ -35,6 +35,7 @@ REST API интернет-магазина для разработчиков н�
 | `npm run seed` | Заполнение базы товарами из `scripts/products.json` |
 | `npm run make-admin -- почта` | Назначить пользователя администратором (`--remove` снимает роль) |
 | `npm run lint` | Проверка ESLint |
+| `npm test` | Автотесты Jest + supertest на отдельной базе `weblarek_test` |
 
 ## API
 
@@ -58,7 +59,8 @@ REST API интернет-магазина для разработчиков н�
 ## Как устроено
 
     src/
-    ├── app.ts            # сервер, мидлвары, подключение к базе
+    ├── app.ts            # запуск: подключение к базе и app.listen
+    ├── express-app.ts    # приложение Express: мидлвары и роуты (его же используют тесты)
     ├── config.ts         # настройки из .env
     ├── controllers/      # products, order, auth, upload
     ├── errors/           # классы ошибок 400, 401, 403, 404, 409
