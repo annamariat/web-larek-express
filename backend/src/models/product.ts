@@ -59,9 +59,20 @@ const productSchema = new Schema<IProduct>(
   { versionKey: false },
 );
 
-/* После удаления товара удаляем и его картинку, чтобы на сервере не копились лишние файлы */
+/**
+ * Удаляет файл картинки, только если ни один товар больше на неё не ссылается.
+ * Одну картинку могут использовать несколько товаров: удалим один — у других она не пропадёт.
+ * Модель берём по имени, потому что функция объявлена раньше, чем модель создана.
+ */
+export const removeImageIfUnused = async (fileName: string) => {
+  const isUsed = await mongoose.model('product').exists({ 'image.fileName': fileName });
+  if (!isUsed) await removeImage(fileName);
+};
+
+/* После удаления товара удаляем и его картинку, чтобы на сервере не копились лишние файлы.
+   Хуки регистрируются ДО mongoose.model(), иначе Mongoose их не увидит */
 productSchema.post('findOneAndDelete', async (doc: IProduct | null) => {
-  if (doc?.image?.fileName) await removeImage(doc.image.fileName);
+  if (doc?.image?.fileName) await removeImageIfUnused(doc.image.fileName);
 });
 
 export default mongoose.model<IProduct>('product', productSchema);
