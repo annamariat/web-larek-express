@@ -14,7 +14,8 @@ type TUserDocument = HydratedDocument<IUser, {
   generateRefreshToken(): string;
 }>;
 
-const publicUser = (user: IUser) => ({ email: user.email, name: user.name });
+/* Что о пользователе можно отдать клиенту: без пароля и токенов, но с ролью для интерфейса */
+const publicUser = (user: IUser) => ({ email: user.email, name: user.name, role: user.role });
 
 /**
  * Выпускает пару токенов, сохраняет refresh-токен в базе,

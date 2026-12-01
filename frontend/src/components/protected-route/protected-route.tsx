@@ -9,6 +9,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 type TProtectedRouteProps = {
 	children: ReactNode;
 	onlyUnAuth?: boolean;
+	onlyAdmin?: boolean;
 };
 
 type BackgroundState = {
@@ -21,7 +22,7 @@ type FromState = {
 	background?: Location;
 };
 
-export default function ProtectedRoute({ children, onlyUnAuth }: TProtectedRouteProps) {
+export default function ProtectedRoute({ children, onlyUnAuth, onlyAdmin }: TProtectedRouteProps) {
 	const location: Location<FromState> = useLocation() as Location<FromState>;
 	const {getIsAuthChecked, getUser} = userSelectors;
 	const user = useSelector(getUser);
@@ -44,6 +45,11 @@ export default function ProtectedRoute({ children, onlyUnAuth }: TProtectedRoute
 	if (!onlyUnAuth && !user) {
 		console.log('NAVIGATE FROM PAGE TO LOGIN', location);		
 		return <Navigate replace to={'/login'} state={{ from: {...location, background: location.state?.background}}} />;
+	}
+
+	// Вошёл, но не админ — на главную
+	if (onlyAdmin && user?.role !== 'admin') {
+		return <Navigate replace to={'/'} />;
 	}
 
 	return children; // все хорошо и рендерим компонент
