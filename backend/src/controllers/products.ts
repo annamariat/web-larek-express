@@ -1,11 +1,11 @@
 import { NextFunction, Request, Response } from 'express';
 import { Error as MongooseError } from 'mongoose';
 
-import Product from '../models/product';
+import Product, { removeImageIfUnused } from '../models/product';
 import BadRequestError from '../errors/bad-request-error';
 import ConflictError from '../errors/conflict-error';
 import NotFoundError from '../errors/not-found-error';
-import { moveFromTemp, removeImage } from '../utils/files';
+import { moveFromTemp } from '../utils/files';
 
 /** Код ошибки MongoDB при нарушении уникального индекса */
 const DUPLICATE_KEY_ERROR = 'E11000';
@@ -73,8 +73,10 @@ export const updateProduct = async (req: Request, res: Response, next: NextFunct
       runValidators: true,
     });
 
-    /* Картинку заменили — старый файл больше не нужен */
-    if (image && old.image.fileName !== image.fileName) await removeImage(old.image.fileName);
+    /* Картинку заменили — старый файл удаляем, если он не нужен другим товарам */
+    if (image && old.image.fileName !== image.fileName) {
+      await removeImageIfUnused(old.image.fileName);
+    }
 
     return res.send(product);
   } catch (error) {
