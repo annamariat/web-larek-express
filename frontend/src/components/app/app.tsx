@@ -67,7 +67,7 @@ const RouteComponent = () => {
 				<Route path={AppRoute.Main} element={<MainPage />} />
 				<Route path={AppRoute.Login} element={<ProtectedRoute onlyUnAuth><LoginPage /></ProtectedRoute>} />
 				<Route path={AppRoute.Register} element={<ProtectedRoute onlyUnAuth><RegisterPage /></ProtectedRoute>} />
-				<Route path={AppRoute.Admin} element={<ProtectedRoute><AdminPage /></ProtectedRoute>}>
+				<Route path={AppRoute.Admin} element={<ProtectedRoute onlyAdmin><AdminPage /></ProtectedRoute>}>
 					<Route path={AppRoute.Admin} element={<AdminProducts />} />
 					<Route path={AppRoute.AddProduct} element={<AdminNewProduct />} />
 					<Route path={AppRoute.EditProduct} element={<AdminEditProduct />} />

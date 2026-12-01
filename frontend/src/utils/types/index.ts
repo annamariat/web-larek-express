@@ -33,6 +33,7 @@ export interface IOrder {
 export interface IUser {
 	email: string;
 	name: string;
+	role: 'user' | 'admin';
 }
 
 export type ServerResponse<T> = {
@@ -59,9 +60,10 @@ export type UserLoginBodyDto = {
 	password: string;
 };
 
+/* Роль при регистрации не отправляем: её назначает только сервер */
 export type UserRegisterBodyDto = {
 	password: string;
-} & IUser;
+} & Omit<IUser, 'role'>;
 
 export type OrderForm = Omit<IOrder, 'total'|'items'>;
 
