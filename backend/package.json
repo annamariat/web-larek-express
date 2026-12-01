@@ -8,7 +8,8 @@
     "build": "tsc && node scripts/copy-public.js",
     "dev": "ts-node-dev --respawn --transpile-only src/app.ts",
     "start": "ts-node src/app.ts",
-    "seed": "ts-node scripts/seed.ts"
+    "seed": "ts-node scripts/seed.ts",
+    "make-admin": "ts-node scripts/make-admin.ts"
   },
   "author": "Anna Vakhrusheva",
   "license": "ISC",

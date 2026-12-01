@@ -20,6 +20,7 @@ export interface IUser {
   email: string;
   password: string;
   tokens: IToken[];
+  role: 'user' | 'admin';
 }
 
 /* Методы документа: выпуск токенов */
@@ -58,6 +59,11 @@ const userSchema = new Schema<IUser, IUserModel, IUserMethods>(
       required: [true, 'Поле "password" должно быть заполнено'],
       minlength: [6, 'Минимальная длина поля "password" - 6'],
       select: false, // хеш пароля не отдаётся из базы по умолчанию
+    },
+    role: {
+      type: String,
+      enum: ['user', 'admin'],
+      default: 'user',
     },
     tokens: {
       type: [{ token: { type: String, required: true } }],
