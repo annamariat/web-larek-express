@@ -1,9 +1,12 @@
-import express from 'express';
+import path from 'path';
+import express, { Router } from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import { errors } from 'celebrate';
 
-import { ORIGIN_ALLOW, PUBLIC_DIR } from './config';
+import {
+  API_PREFIX, FRONTEND_DIR, ORIGIN_ALLOW, PUBLIC_DIR,
+} from './config';
 import routes from './routes';
 import errorHandler from './middlewares/error-handler';
 import { errorLogger, requestLogger } from './middlewares/logger';
@@ -20,11 +23,20 @@ app.use(cors({ origin: ORIGIN_ALLOW, credentials: true }));
 app.use(express.json());
 app.use(cookieParser());
 
-/* Картинки товаров раздаются из папки public: /images/Shell.png */
-app.use(express.static(PUBLIC_DIR));
+/* API: картинки, логи запросов и роуты. Локально — в корне, на демо — под /api */
+const api = Router();
+api.use(express.static(PUBLIC_DIR)); // картинки товаров: /images/Shell.png
+api.use(requestLogger); // до всех роутов
+api.use(routes);
+app.use(API_PREFIX || '/', api);
 
-app.use(requestLogger); // до всех роутов
-app.use(routes);
+/* Демо: собранный фронтенд. Любой другой адрес (/admin, /basket) отдаёт index.html,
+   а дальше страницу выбирает React Router */
+if (FRONTEND_DIR) {
+  app.use(express.static(FRONTEND_DIR));
+  app.get('*', (_req, res) => res.sendFile(path.join(FRONTEND_DIR, 'index.html')));
+}
+
 app.use(errorLogger); // после роутов, но до обработчиков ошибок
 
 app.use(errors()); // ошибки валидации celebrate
