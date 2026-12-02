@@ -4,6 +4,10 @@ REST API интернет-магазина товаров для разрабо�
 
 Проект выполнен для себя, вне ревью: так я освоила бэкенд.
 
+**[Демо](https://web-larek-rstr.onrender.com)** · API: [`/api/product`](https://web-larek-rstr.onrender.com/api/product)
+
+Демо работает на бесплатном тарифе Render с базой в MongoDB Atlas. Если сайт давно не открывали, первая загрузка занимает до минуты. Зарегистрироваться и оформить заказ может любой, а менять товары — только администратор.
+
 | Ветка | Что внутри |
 | --- | --- |
 | [`review`](https://github.com/annamariat/web-larek-express/tree/review) | Базовая часть: каталог, создание товара, оформление заказа |
@@ -40,6 +44,7 @@ REST API интернет-магазина товаров для разрабо�
 | Файлы | multer, cron |
 | Логи | winston, express-winston |
 | Качество кода | ESLint (стайлгайд Airbnb), Jest + supertest, GitHub Actions |
+| Деплой | Render (`render.yaml`: один сервис раздаёт API под `/api` и фронтенд), MongoDB Atlas |
 
 ## Запуск
 
